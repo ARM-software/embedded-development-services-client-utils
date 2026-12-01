@@ -18,6 +18,7 @@ permissions:
   contents: write
   checks: write
   pull-requests: write
+  workflows: write
 
 jobs:
   update-go:
@@ -41,10 +42,10 @@ jobs:
       run: |
         cd-license-files
     - name: Update Go
-      continue-on-error: true
       uses: ARM-software/update-go-action@v1
       with:
         dockerfile: Dockerfile.utils
+        fail-on-error: false
         token: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
         private-module-prefix: github.com/ARM-software
         commit-user-name: monty-bot
