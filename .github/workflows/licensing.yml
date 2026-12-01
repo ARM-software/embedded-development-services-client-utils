@@ -28,7 +28,7 @@ jobs:
           cache: true
           cache-dependency-path: '**/go.sum'
       - name: Sync workspace
-        uses: ARM-software/golang-utils/actions/sync-go-workspace@v1.172.0
+        uses: ARM-software/golang-utils/actions/sync-go-workspace@v1.173.0
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.python_version }}
@@ -37,7 +37,7 @@ jobs:
         env:
           GIT_TOKEN: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
       - name: Download Go dependencies for every module
-        uses: ARM-software/golang-utils/actions/go-multimodules@v1.172.0
+        uses: ARM-software/golang-utils/actions/go-multimodules@v1.173.0
         with:
           task: download
       - name: Install CI/CD tools
