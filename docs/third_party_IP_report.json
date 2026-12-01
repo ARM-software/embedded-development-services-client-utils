@@ -4682,7 +4682,7 @@
     "licence_href": "https://github.com/ARM-software/embedded-development-services-client-utils/blob/main/LICENSE",
     "name": "Arm embedded development services HTTP client utilities"
   },
-  "render_time": "2026-11-18T18:04:34.261581",
+  "render_time": "2026-12-01T12:07:44.251514",
   "undocumented_exemptions": [],
   "unknown_licences": [
     "github.com/klauspost/compress"

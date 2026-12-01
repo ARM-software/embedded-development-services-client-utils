@@ -2,6 +2,21 @@
 Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+# 1.21.1 (2026-12-01)
+
+## Bugfixes
+
+- Fix repository automation for Go version updates and Dependabot configuration. (#202612010930)
+
+## Misc
+
+- #20261201112433892556900
+
+
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # 1.21.0 (2026-11-18)
 
 ## Features

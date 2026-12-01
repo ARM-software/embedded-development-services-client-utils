@@ -33,7 +33,7 @@ replace github.com/ARM-software/embedded-development-services-client-utils/utils
 replace github.com/ARM-software/embedded-development-services-client-utils/utils/links/linkstest => ./linkstest
 
 require (
-	github.com/ARM-software/embedded-development-services-client-utils/utils/links/linkstest v1.21.0
+	github.com/ARM-software/embedded-development-services-client-utils/utils/links/linkstest v1.21.1
 	github.com/stretchr/testify v1.12.1
 )
 
