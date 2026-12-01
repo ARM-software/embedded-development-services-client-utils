@@ -14,12 +14,15 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: write
+  checks: write
+  pull-requests: write
+
 jobs:
   update-go:
     name: Update Go
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
     - uses: actions/checkout@v7.0.1
       with:
@@ -42,7 +45,6 @@ jobs:
       uses: ARM-software/update-go-action@v1
       with:
         dockerfile: Dockerfile.utils
-        rules: .github/update-go-rules.json
         token: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
         private-module-prefix: github.com/ARM-software
         commit-user-name: monty-bot
