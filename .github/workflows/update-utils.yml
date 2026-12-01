@@ -14,12 +14,15 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: write
+  checks: write
+  pull-requests: write
+
 jobs:
   update-go:
     name: Update Go
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
     - uses: actions/checkout@v7.0.1
       with:
@@ -37,20 +40,15 @@ jobs:
     - name: License files
       run: |
         cd-license-files
-    - name: Checkout Update Go action
-      uses: actions/checkout@v7.0.1
-      with:
-        repository: Arm-Debug/update-go-action
-        ref: refs/tags/latest
-        token: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
-        persist-credentials: false
-        path: ./.github/workflows/update-go-action
     - name: Update Go
       continue-on-error: true
-      uses: ./.github/workflows/update-go-action
+      uses: ARM-software/update-go-action@v1
       with:
         dockerfile: Dockerfile.utils
-        branch: ${{ inputs.branch || github.head_ref || github.ref }}
+        token: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
+        private-module-prefix: github.com/ARM-software
+        commit-user-name: monty-bot
+        commit-user-email: monty-bot@arm.com
 
   discover-go-modules:
     name: Discover Go modules
@@ -63,6 +61,11 @@ jobs:
     - uses: actions/checkout@v7.0.1
       with:
         ref: ${{ inputs.branch || github.head_ref || github.ref }}
+    - name: Update Go env version
+      # We update Go in this workflow file, but this workflow run still uses the old parsed value unless we refresh it here.
+      run: |
+        NEW_GO_VERSION=$(cat .github/workflows/update-utils.yml | grep '^  go_version:' | awk '{ print $2 }' | tr -d '"')
+        echo "go_version=$NEW_GO_VERSION" >> $GITHUB_ENV
     - name: Set up Go
       uses: actions/setup-go@v7
       with:
