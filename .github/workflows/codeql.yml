@@ -81,7 +81,7 @@ jobs:
         # queries: security-extended,security-and-quality
 
     - name: Build modules for analysis
-      uses: ARM-software/golang-utils/actions/go-multimodules@v1.172.0
+      uses: ARM-software/golang-utils/actions/go-multimodules@v1.173.0
       with:
         task: analyze
         build-tags: ""
