@@ -26,8 +26,8 @@ jobs:
     steps:
     - uses: actions/checkout@v7.0.1
       with:
-        # So that we have correct GIT_TOKEN to push back to branch as we need workflow permissions
-        token: ${{ secrets.GITHUB_TOKEN }}
+        # Use the repository automation token so pushes can update workflow files.
+        token: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
         ref: ${{ inputs.branch || github.head_ref || github.ref }}
     - name: Setup python
       uses: actions/setup-python@v7
@@ -41,7 +41,6 @@ jobs:
       run: |
         cd-license-files
     - name: Update Go
-      continue-on-error: true
       uses: ARM-software/update-go-action@v1
       with:
         dockerfile: Dockerfile.utils
