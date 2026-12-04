@@ -71,7 +71,7 @@ jobs:
         go-version: ${{ env.go_version }}
     - name: Detect Go modules
       id: detect
-      uses: ARM-software/golang-utils/actions/detect-go-modules@v1.173.0
+      uses: ARM-software/golang-utils/actions/detect-go-modules@v1.175.0
 
   build-and-test:
     name: Build and Test
