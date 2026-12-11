@@ -63,7 +63,7 @@ jobs:
       - name: Install Syft
         uses: anchore/sbom-action/download-syft@v0
       - name: Download Go dependencies for every module
-        uses: ARM-software/golang-utils/actions/go-multimodules@v1.173.0
+        uses: ARM-software/golang-utils/actions/go-multimodules@v1.175.1
         with:
           task: download
       - name: Tag and release

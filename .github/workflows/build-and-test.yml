@@ -51,7 +51,7 @@ jobs:
         with:
           go-version: ${{ env.go_version }}
       - name: Sync workspace
-        uses: ARM-software/golang-utils/actions/sync-go-workspace@v1.173.0
+        uses: ARM-software/golang-utils/actions/sync-go-workspace@v1.175.1
 
       - if: ${{ startsWith(matrix.os, 'macOS') }}
         run: echo "CACHE_PATH=${{ env.go_cache_macOS_path }}" >> $GITHUB_ENV
@@ -73,7 +73,7 @@ jobs:
         env:
           GIT_TOKEN: ${{ secrets.ARM_SOFTWARE_TOKEN || github.token }}
       - name: Build ${{ matrix.go-module }} on ${{ matrix.os }}
-        uses: ARM-software/golang-utils/actions/run-go-modules@v1.173.0
+        uses: ARM-software/golang-utils/actions/run-go-modules@v1.175.1
         with:
           task: build
           modules: ./${{ matrix.go-module }}
@@ -90,9 +90,9 @@ jobs:
         shell: bash
         run: echo "MODULE_ARTIFACT_LABEL=${{ matrix.go-module }}" | tr '/' '-' >> "$GITHUB_ENV"
       - name: Set up gotestsum
-        uses: ARM-software/golang-utils/actions/setup-gotestsum@v1.173.0
+        uses: ARM-software/golang-utils/actions/setup-gotestsum@v1.175.1
       - name: Test ${{ matrix.go-module }} on ${{ matrix.os }}
-        uses: ARM-software/golang-utils/actions/test-go-modules@v1.173.0
+        uses: ARM-software/golang-utils/actions/test-go-modules@v1.175.1
         with:
           modules: ./${{ matrix.go-module }}
           build-tags: ""
