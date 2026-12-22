@@ -28,17 +28,25 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Verify the current Dependabot pull request
+        id: verify
         run: |
-          gh api "repos/$GH_REPO/pulls/$PR" | jq -e '
-            .user.login == "dependabot[bot]" and .state == "open" and
+          pull=$(gh api "repos/$GH_REPO/pulls/$PR")
+          jq -e '
+            .user.login == "dependabot[bot]" and
             .base.ref == "main" and .head.repo.full_name == env.GH_REPO and
-            .head.ref == env.BRANCH and .head.sha == env.SHA'
+            .head.ref == env.BRANCH' <<< "$pull"
+          if jq -e '.state == "open" and .head.sha == env.SHA' <<< "$pull"; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping PR #$PR because it closed or moved beyond $SHA."
+          fi
       - name: Add a label
+        if: steps.verify.outputs.current == 'true'
         run: gh pr edit "$PR" --add-label bot
 
       - name: Check whether the news job failed
         id: news
-        if: github.event.workflow_run.conclusion == 'failure'
+        if: steps.verify.outputs.current == 'true' && github.event.workflow_run.conclusion == 'failure'
         env:
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
@@ -62,7 +70,7 @@ jobs:
           GIT_TOKEN: ${{ secrets.DEPENDABOT_NEWS_TOKEN }}
 
       - name: Approve the tested commit and enable auto-merge
-        if: github.event.workflow_run.conclusion == 'success'
+        if: steps.verify.outputs.current == 'true' && github.event.workflow_run.conclusion == 'success'
         run: |
           gh api "repos/$GH_REPO/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$SHA"
           gh pr merge "$PR" --auto --squash --match-head-commit "$SHA" \
