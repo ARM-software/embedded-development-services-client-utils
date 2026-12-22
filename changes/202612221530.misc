@@ -1,0 +1,1 @@
+Run CI on automatic Go updates to Dependabot pull requests and skip outdated approval runs.
