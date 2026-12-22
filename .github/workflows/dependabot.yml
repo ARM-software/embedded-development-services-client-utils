@@ -1,47 +1,69 @@
 name: Dependabot
 on:
-  pull_request_target:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
 permissions:
+  actions: read
+  contents: write
   pull-requests: write
   issues: write
-  repository-projects: write
-  contents: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
+      github.event.workflow_run.pull_requests[0].number &&
+      (github.event.workflow_run.conclusion == 'success' ||
+       github.event.workflow_run.conclusion == 'failure')
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      - name: Verify the current Dependabot pull request
+        run: |
+          gh api "repos/$GH_REPO/pulls/$PR" | jq -e '
+            .user.login == "dependabot[bot]" and .state == "open" and
+            .base.ref == "main" and .head.repo.full_name == env.GH_REPO and
+            .head.ref == env.BRANCH and .head.sha == env.SHA'
+      - name: Add a label
+        run: gh pr edit "$PR" --add-label bot
+
+      - name: Check whether the news job failed
+        id: news
+        if: github.event.workflow_run.conclusion == 'failure'
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" |
+            jq -r '"failed=" + (any(.jobs[]; .name == "Assert news files (See CONTRIBUTING.md)" and .conclusion == "failure") | tostring)' >> "$GITHUB_OUTPUT"
+
+      # Only use trusted default-branch code to prepare missing news.
       - uses: actions/checkout@v7
+        if: steps.news.outputs.failed == 'true'
         with:
           fetch-depth: 0
+          token: ${{ secrets.DEPENDABOT_NEWS_TOKEN }}
       - uses: actions/setup-python@v7
-      - name: Install CI/CD tools
-        run: pip install continuous-delivery-scripts && pip list
-      - name: Dependabot metadata
-        id: dependabot-metadata
-        uses: dependabot/fetch-metadata@v3.1.0
-        with:
-          github-token: "${{ secrets.GITHUB_TOKEN }}"
-      - name: Add a label
-        run: gh pr edit "$PR_URL" --add-label "bot"
-        env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-      - name: Approve the PR
-        run: gh pr review --approve "$PR_URL"
-        env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-      - name: Assert news
-        run: cd-assert-news -b "$GIT_BRANCH"
-        env:
-          GIT_BRANCH: ${{ github.head_ref || github.ref_name }}
-          GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Auto-merge the PR
+        if: steps.news.outputs.failed == 'true'
+      - name: Prepare news and let the new commit trigger fresh CI
+        if: steps.news.outputs.failed == 'true'
         run: |
-          body=":camel: Dependency upgrade $PR_URL"
-          gh pr merge --auto --squash --body "$body" "$PR_URL"
+          pip install continuous-delivery-scripts
+          cd-assert-news -b "$BRANCH"
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          GIT_TOKEN: ${{ secrets.DEPENDABOT_NEWS_TOKEN }}
+
+      - name: Approve the tested commit and enable auto-merge
+        if: github.event.workflow_run.conclusion == 'success'
+        run: |
+          gh api "repos/$GH_REPO/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$SHA"
+          gh pr merge "$PR" --auto --squash --match-head-commit "$SHA" \
+            --body ":camel: Dependency upgrade $GITHUB_SERVER_URL/$GH_REPO/pull/$PR"
