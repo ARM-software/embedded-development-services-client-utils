@@ -80,7 +80,7 @@ jobs:
           build-tags: ""
       - if: ${{ startsWith(matrix.os, 'ubuntu') }}
         name: Linting
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           # Required: the version of golangci-lint is required and must be specified without patch version.
           version: latest
